@@ -1,26 +1,16 @@
-const express=require('express')
-const {register}=require('../controllers/auth')
-const router = express.Router()
+const express = require('express');
 
 const {
-  getallthejobs,
-  getjobs,
-  createjobs,   
-  updatejobs,
-  deletejobs,   
-}=require('../controllers/jobs')
+  getAllJobs,
+  getJob,
+  createJob,
+  updateJob,
+  deleteJob,
+} = require('../controllers/jobs');
 
-router.route('/').post(createjobs).get(getallthejobs)
-router.route('/:id').get(getjobs).delete(deletejobs).patch(updatejobs)
+const router = express.Router();
 
-// module.exports={ 
-//     getallthejobs,
-//   getjobs,
-//   createjobs,   
-//   updatejobs,
-//   deletejobs,   
-    
-// }
+router.route('/').post(createJob).get(getAllJobs);
+router.route('/:id').get(getJob).patch(updateJob).delete(deleteJob);
 
-
-module.exports=router
+module.exports = router;

@@ -1,3 +1,3 @@
-const notfoundmiddleware=(req,res)=>res.status(404).send('Route doe not exist')
+const notFoundMiddleware = (req, res) => res.status(404).json({ msg: 'Route does not exist' });
 
-module.exports=notfoundmiddleware;
+module.exports = notFoundMiddleware;

@@ -1,12 +1,11 @@
+const { StatusCodes } = require('http-status-codes');
+const CustomAPIError = require('./custom-api');
 
-
-const Customapierror=require('./custom-api')
-const {StatusCodes}=require('http-status-codes')
-
-class Unauthenticatederror extends Customapierror{
-    constructor(message){
-        super(message)
-    this.statusCode=StatusCodes.UNAUTHORIZED
+class UnauthenticatedError extends CustomAPIError {
+  constructor(message) {
+    super(message);
+    this.statusCode = StatusCodes.UNAUTHORIZED;
+  }
 }
-} 
-module.exports=Unauthenticatederror
+
+module.exports = UnauthenticatedError;

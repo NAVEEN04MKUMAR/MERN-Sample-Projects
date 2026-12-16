@@ -1,15 +1,19 @@
 {
-  "name": "finish",
+  "name": "jobs-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "Jobs tracking REST API with user registration/login (bcrypt + JWT) and per-user job CRUD",
   "main": "app.js",
+  "private": true,
   "scripts": {
-    "start": "nodemon app",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "dev": "node --watch app.js"
   },
-  "author": "",
+  "engines": {
+    "node": ">=18"
+  },
   "license": "ISC",
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-async-errors": "^3.1.1",
