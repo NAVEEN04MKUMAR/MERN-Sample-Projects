@@ -1,106 +1,73 @@
-# STORE API
+# 02 - Store API
 
-This project is a RESTful API for managing a store. It includes functionality for connecting to a database, setting up controllers and routes, and utilizing various features of Mongoose for filtering and sorting data.
+A read-only product catalogue API that focuses on querying MongoDB: filtering, searching, sorting, selecting fields, pagination and numeric filters, all driven by query-string parameters.
 
-## Table of Contents
+## Features
 
-1. [Express Setup](#express-setup)
-2. [Connect to Database](#connect-to-database)
-3. [Controllers and Routes Setup](#controllers-and-routes-setup)
-4. [Postman Setup](#postman-setup)
-5. [Express Async Errors](#express-async-errors)
-6. [Schema Models](#schema-models)
-7. [Automating Adding to Database](#automating-adding-to-database)
-8. [Mongoose Filter Methods](#mongoose-filter-methods)
-9. [Mongoose Sort Filter](#mongoose-sort-filter)
-10. [Mongoose Select Filter](#mongoose-select-filter)
-11. [Mongoose Skip and Limit Filter](#mongoose-skip-and-limit-filter)
-12. [Mongoose Numeric Filter](#mongoose-numeric-filter)
+- Filter by `featured`, `company` and case-insensitive `name` search
+- Numeric filters on `price` and `rating`, e.g. `numericFilters=price>40,rating>=4`
+- Sorting by one or more fields, e.g. `sort=-price,name`
+- Field selection, e.g. `fields=name,price`
+- Pagination with `page` and `limit` (default 10, max 100)
+- Seed script that loads `products.json` into the database
+- Async errors handled with `express-async-errors`
 
-## Express Setup
+## Tech stack
 
-Details on how Express is set up in the project.
+Node.js, Express 4, MongoDB, Mongoose 7, express-async-errors, dotenv
 
-## Connect to Database
+## Project structure
 
-Explanation of the process to connect the API to a database.
+```
+02-store-api/
+├── app.js                    # Express app and server start
+├── controllers/products.js   # query building (filters, sort, select, paging)
+├── db/connect.js             # Mongoose connection
+├── middleware/               # error handler, 404 handler
+├── models/product.js         # Product schema
+├── routes/products.js        # /api/v1/products routes
+├── populate.js               # seeds the database from products.json
+└── products.json             # sample products
+```
 
-## Controllers and Routes Setup
+## API
 
-Overview of setting up controllers and defining routes for the API.
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/api/v1/products` | Products with query options (see below) |
+| GET | `/api/v1/products/static` | Fixed example query (price > 10, sorted by name) |
 
-## Postman Setup
+Query parameters for `/api/v1/products`:
 
-Instructions on setting up Postman for testing the API.
+| Parameter | Example | Effect |
+| --------- | ------- | ------ |
+| `featured` | `true` | Only featured products |
+| `company` | `Company A` | Exact company match |
+| `name` | `prod` | Case-insensitive name search |
+| `numericFilters` | `price>40,rating>=4` | Operators `>`, `>=`, `=`, `<`, `<=` on `price` and `rating` |
+| `sort` | `-price,name` | Sort fields, `-` for descending (default `createdAt`) |
+| `fields` | `name,price` | Only return these fields |
+| `page` / `limit` | `2` / `5` | Pagination |
 
-## Express Async Errors
+## Getting started
 
-Utilizing `express-async-errors` for handling asynchronous errors.
+```bash
+cd 02-store-api
+npm install
+cp .env.example .env   # then fill in the values
+npm run populate       # optional: load sample products
+npm start
+```
 
-## Schema Models
+| Variable | Description | Example |
+| -------- | ----------- | ------- |
+| `MONGO_URI` | MongoDB connection string | `your-mongodb-uri` |
+| `PORT` | Port to listen on (default 3000) | `3000` |
 
-Description of the schema models used in the project.
+## What I learned
 
-## Automating Adding to Database
-
-Explanation of automated processes for adding data to the database.
-
-## Mongoose Filter Methods
-
-Understanding and using Mongoose filter methods for data retrieval.
-
-## Mongoose Sort Filter
-
-Implementation of sorting data using Mongoose.
-
-## Mongoose Select Filter
-
-Utilizing Mongoose to selectively retrieve specific fields from the database.
-
-## Mongoose Skip and Limit Filter
-
-Explanation of skip and limit filters in Mongoose for pagination.
-
-## Mongoose Numeric Filter
-
-Handling numeric filters in Mongoose for precise data retrieval.
-
-## Getting Started
-
-Instructions on how to clone the repository and get the project running locally.
-
-## Prerequisites
-
-List of prerequisites and dependencies needed to run the project.
-
-## Installation
-
-Step-by-step guide on how to install and set up the project.
-
-## Usage
-
-Instructions on how to use the API and examples of requests.
-
-## Contributing
-
-Information for potential contributors, guidelines, and steps to contribute.
-
-## License
-
-Information about the project's license.
-
-## Acknowledgments
-
-Credits and acknowledgments for any third-party libraries or resources used in the project.
-
-## Author
-
-Your name and contact information.
-
-## Changelog
-
-List of changes and updates made to the project.
-
-## FAQ
-
-Frequently asked questions and their answers.
+- Building a Mongoose query step by step and awaiting it only at the end
+- Translating query-string parameters into MongoDB filters (`$regex`, `$gt`, `$lte`, ...)
+- Sorting, projection (`select`) and pagination with `skip` and `limit`
+- Using `express-async-errors` instead of wrapping every handler
+- Automating database seeding with a small script

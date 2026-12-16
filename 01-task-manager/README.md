@@ -1,83 +1,67 @@
-Table of Contents
+# 01 - Task Manager API
 
-Task Manager
-Express Setup
-Routes Folder
-Controllers Folder
-Postman Setup
-Rest API Explanation
-MongoDB Explanation and Setup
-Mongoose Connection
-Mongoose Schema
-Mongoose CRUD Operations
-Put vs Patch
-Different Response Style
-Route Not Found
-Async Wrappers for try/catch
-Catching Errors
-404 Custom Errors
-Port Variable Setting
+A REST API for creating, reading, updating and deleting tasks, built with Express and MongoDB (Mongoose). It was my first backend project and covers the basic Express + Mongoose workflow end to end.
 
-1. Task Manager
-Description of the task manager module.
+## Features
 
-2. Express Setup
-Explanation of how Express is set up in the project.
+- Full CRUD for tasks (`name`, `completed`)
+- `PATCH` for partial updates and `PUT` for full replacement
+- Schema validation (required, trimmed, max 20 characters)
+- Async wrapper so every controller forwards errors to one error middleware
+- Custom error class for 404s, plus handling for validation and invalid-id errors
+- 404 handler for unknown routes
 
-3. Routes Folder
-Overview of the project's routes folder and its purpose.
+## Tech stack
 
-4. Controllers Folder
-Information about the controllers folder and its role in the project.
+Node.js, Express 4, MongoDB, Mongoose 7, dotenv
 
-5. Postman Setup
-Instructions on setting up Postman for testing the API.
+## Project structure
 
-6. Rest API Explanation
-An explanation of the REST API structure and endpoints.
+```
+01-task-manager/
+├── app.js                    # Express app, middleware, server start
+├── controllers/task.js       # CRUD handlers
+├── db/connect.js             # Mongoose connection
+├── errors/custom-error.js    # CustomAPIError + createCustomError helper
+├── middleware/
+│   ├── async-wrapper.js      # try/catch wrapper for async handlers
+│   ├── error-handler.js      # central error responses
+│   └── not-found.js          # unknown routes
+├── models/task.js            # Task schema
+└── routes/task.js            # /api/v1/tasks routes
+```
 
-7. MongoDB Explanation and Setup
-Details about MongoDB, how it is used, and setup instructions.
+## API
 
-8. Mongoose Connection
-Explanation of how Mongoose is connected to the project.
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/api/v1/tasks` | List all tasks |
+| POST | `/api/v1/tasks` | Create a task (`{ "name": "..." }`) |
+| GET | `/api/v1/tasks/:id` | Get one task |
+| PATCH | `/api/v1/tasks/:id` | Update the fields sent |
+| PUT | `/api/v1/tasks/:id` | Replace the whole task |
+| DELETE | `/api/v1/tasks/:id` | Delete a task |
 
-9. Mongoose Schema
-Details about the Mongoose schema used in the project.
+Errors are returned as `{ "msg": "..." }` with a matching status code (400, 404, 500).
 
-10. Mongoose CRUD Operations
-Description of CRUD operations using Mongoose.
+## Getting started
 
-11. Put vs Patch
-Clarification on the differences between PUT and PATCH requests.
+```bash
+cd 01-task-manager
+npm install
+cp .env.example .env   # then fill in the values
+npm start              # or: npm run dev (restarts on file changes)
+```
 
-12. Different Response Style
-Explanation of the different styles used for API responses.
+| Variable | Description | Example |
+| -------- | ----------- | ------- |
+| `MONGO_URI` | MongoDB connection string | `your-mongodb-uri` |
+| `PORT` | Port to listen on (default 3000) | `3000` |
 
-13. Route Not Found
-Handling of route not found scenarios.
+## What I learned
 
-14. Async Wrappers for try/catch
-Usage of async wrappers for try/catch for asynchronous operations.
-
-15. Catching Errors
-Details on how errors are caught in the project.
-
-16. 404 Custom Errors
-Implementation of custom 404 errors.
-
-17. Port Variable Setting
-Explanation of how the port variable is set in the project.
-
-Getting Started
-Instructions on how to clone the repository and get the project running locally.
-
-Prerequisites
-List of prerequisites and dependencies needed to run the project.
-
-Installation
-Step-by-step guide on how to install and set up the project.
-
-Usage
-Instructions on how to use the project and any additional setup needed.
-
+- Splitting an Express app into routes, controllers, models and middleware
+- REST conventions and the difference between `PUT` (replace) and `PATCH` (partial update)
+- Connecting to MongoDB with Mongoose and defining schemas with validation
+- Removing repeated try/catch blocks with an async wrapper and a central error handler
+- Keeping configuration such as the port and database URI in environment variables

@@ -1,56 +1,78 @@
-Setup
-Jobs API
-Explain the purpose of the Jobs API in your project.
+# 04 - Jobs API
 
-Controllers and Routes Setup
-Describe how controllers and routes are structured in your application.
+A REST API for tracking job applications. Users register and log in, receive a JWT, and can then create, read, update and delete only their own jobs.
 
-Connect to Db
-Provide instructions on how to connect your application to the database.
+## Features
 
-Schema Models
-Explain the schema models used in your project.
+- User registration and login with passwords hashed by bcrypt (Mongoose pre-save hook)
+- JWT creation and password comparison as Mongoose schema methods
+- Authentication middleware protecting every `/api/v1/jobs` route
+- Job CRUD scoped to the logged-in user (`createdBy`)
+- Central error handler for custom errors, validation errors, duplicate emails and invalid ids
 
-Postman Setup
-Guide users on setting up Postman for testing your API.
+## Tech stack
 
-Development
-Hashing Passwords with bcryptjs
-Explain how passwords are hashed using bcryptjs.
+Node.js, Express 4, MongoDB, Mongoose 7, bcryptjs, jsonwebtoken, http-status-codes, express-async-errors, dotenv
 
-Mongoose Pre Save
-Describe the Mongoose pre-save functionality.
+## Project structure
 
-Generate Token with JWT
-Provide details on how tokens are generated using JWT.
+```
+04-jobs-api/
+├── app.js                      # Express app, routes, server start
+├── controllers/
+│   ├── auth.js                 # register, login
+│   └── jobs.js                 # job CRUD
+├── db/connect.js               # Mongoose connection
+├── errors/                     # CustomAPIError, BadRequest, Unauthenticated, NotFound
+├── middleware/
+│   ├── authentication.js       # verifies the Bearer token, sets req.user
+│   ├── error-handler.js
+│   └── not-found.js
+├── models/
+│   ├── user.js                 # User schema, hashing, createJWT, comparePassword
+│   └── job.js                  # Job schema
+└── routes/                     # auth.js, jobs.js
+```
 
-Schema Methods
-Explain the schema methods implemented in your project.
+## API
 
-All Keys Generator and .env
-Guide users on generating keys and setting up the .env file.
+| Method | Path | Auth | Description |
+| ------ | ---- | ---- | ----------- |
+| POST | `/api/v1/auth/register` | No | `{ name, email, password }` -> `{ user, token }` |
+| POST | `/api/v1/auth/login` | No | `{ email, password }` -> `{ user, token }` |
+| GET | `/api/v1/jobs` | Bearer token | List the user's jobs |
+| POST | `/api/v1/jobs` | Bearer token | Create a job `{ company, position, status? }` |
+| GET | `/api/v1/jobs/:id` | Bearer token | Get one job |
+| PATCH | `/api/v1/jobs/:id` | Bearer token | Update `company`, `position` or `status` |
+| DELETE | `/api/v1/jobs/:id` | Bearer token | Delete a job |
 
-Auth Middleware
-Explain the authentication middleware used in your application.
+`status` is one of `pending` (default), `interview`, `declined`.
 
-Mongoose ObjectId
-Describe the usage of Mongoose ObjectId in your project.
+## Getting started
 
-Dynamically Setting Authorization Header
-Explain how to dynamically set the authorization header.
+```bash
+cd 04-jobs-api
+npm install
+cp .env.example .env   # then fill in the values
+npm start
+```
 
-Handling Mongoose Validation Errors
-Provide information on how Mongoose validation errors are handled.
+| Variable | Description | Example |
+| -------- | ----------- | ------- |
+| `MONGO_URI` | MongoDB connection string | `your-mongodb-uri` |
+| `JWT_SECRET` | Secret used to sign tokens | `your-jwt-secret` |
+| `JWT_LIFETIME` | Token lifetime (default `30d`) | `30d` |
+| `PORT` | Port to listen on (default 5000) | `5000` |
 
-Security
-Discuss security measures implemented in your application.
+## What I learned
 
-Hosting
-Provide information on how to host your application.
+- Hashing passwords with bcryptjs in a Mongoose `pre('save')` hook
+- Adding instance methods to a schema (`createJWT`, `comparePassword`)
+- Referencing another model with `ObjectId` and scoping queries to the current user
+- Turning Mongoose validation, duplicate-key and cast errors into clear 4xx responses
 
-Testing
-Postman Web Routes
-Explain how to test web routes using Postman.
+## Possible improvements
 
-Swagger Documentation
-Guide users on accessing Swagger documentation.
+- Security middleware (helmet, CORS, rate limiting)
+- API documentation (e.g. Swagger / OpenAPI)
+- Automated tests with an in-memory MongoDB
