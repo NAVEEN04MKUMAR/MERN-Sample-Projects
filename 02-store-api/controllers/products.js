@@ -1,4 +1,4 @@
-const product=require('../models/products');
+const product=require('../models/product');
 
 const getallproductsstatic=async(req,res)=>{
     const search=''

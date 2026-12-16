@@ -1,4 +1,4 @@
-const {customapierror}=require('../error/custom error') 
+const {customapierror}=require('../errors/custom-error') 
 const errorhandlemiddleware=(err,req,res,next)=>{
 
 if(err instanceof customapierror){

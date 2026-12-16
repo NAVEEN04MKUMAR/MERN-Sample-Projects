@@ -16,8 +16,8 @@ const jobrouter=require('./routes/jobs')
 
 
 //error handler
-// const notfoundmiddleware=require('./middleware/notfound')
- const errorhandlemiddleware=require('./middleware/error handler')
+// const notfoundmiddleware=require('./middleware/not-found')
+ const errorhandlemiddleware=require('./middleware/error-handler')
 
 //app.use(express.static(''))
 app.use(express.json())

@@ -1,5 +1,5 @@
 
-const User=require('../models/auth')
+const User=require('../models/user')
 const {Statuscodes}=require('http-status-codes')
 
 const register=async(req,res)=>{

@@ -9,8 +9,8 @@ const connectdb=require('./db/connect')
 const productsrouter=require('./routes/products')
 
  
-const notfoundmiddleware=require('./middleware/notfound')
-const errorhandlemiddleware=require('./middleware/error handler')
+const notfoundmiddleware=require('./middleware/not-found')
+const errorhandlemiddleware=require('./middleware/error-handler')
 
 app.use(express.json())
 

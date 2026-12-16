@@ -1,4 +1,4 @@
-const CustomApiError=require('./custom api')
+const CustomApiError=require('./custom-api')
 //const {StatusCodes}=require('http-status-codes')
 
 

@@ -1,6 +1,6 @@
 const task=require('../models/task')
-const asyncwrapper=require('../middleware/async');
-const {createcustomerror}=require('../error/custom error');
+const asyncwrapper=require('../middleware/async-wrapper');
+const {createcustomerror}=require('../errors/custom-error');
 
 const getalltasks=asyncwrapper(async(req,res)=>{
    const tasks=await task.find({})

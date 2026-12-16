@@ -1,6 +1,6 @@
 const CustomApiError=require('./custom-error')
-const BadRequestError=require('./badrequest')
-const unauthenticatederror=require('./unauthenticated error')
+const BadRequestError=require('./bad-request')
+const unauthenticatederror=require('./unauthenticated')
 
 
 module.exports={

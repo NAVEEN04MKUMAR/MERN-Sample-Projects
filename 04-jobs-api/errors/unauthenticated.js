@@ -1,6 +1,6 @@
 
 
-const Customapierror=require('./custom api')
+const Customapierror=require('./custom-api')
 const {StatusCodes}=require('http-status-codes')
 
 class Unauthenticatederror extends Customapierror{

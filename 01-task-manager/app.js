@@ -2,10 +2,10 @@
 const connectdb=require('./db/connect')
 const express= require('express')
 const app=express();
-const tasks=require('./router/task');
+const tasks=require('./routes/task');
 require('dotenv').config();
 const notfound=require('./middleware/not-found')
-const errorhandlemiddleware=require('./middleware/errorhandler')
+const errorhandlemiddleware=require('./middleware/error-handler')
 
 
 app.use(express.static('./public'))

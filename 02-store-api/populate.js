@@ -1,7 +1,7 @@
 require('dotenv').config()
 
 const connectdb=require('./db/connect')
-const product=require('./models/products')
+const product=require('./models/product')
 
 const jsonproducts=require('./products.json')
 
