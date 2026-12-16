@@ -1,78 +1,66 @@
-const task=require('../models/task')
-const asyncwrapper=require('../middleware/async-wrapper');
-const {createcustomerror}=require('../errors/custom-error');
+const Task = require('../models/task');
+const asyncWrapper = require('../middleware/async-wrapper');
+const { createCustomError } = require('../errors/custom-error');
 
-const getalltasks=asyncwrapper(async(req,res)=>{
-   const tasks=await task.find({})
-res.status(200).json({tasks})
-})
-// res.status(200).json({status:'success',data:{tasks,nbHits:tasks.length}})
-// res.status(500).json({msg:error})    
+const getAllTasks = asyncWrapper(async (req, res) => {
+  const tasks = await Task.find({});
+  res.status(200).json({ tasks, count: tasks.length });
+});
 
-const createtask=asyncwrapper(async(req,res)=>{
-    const Task=await task.create(req.body)
-    res.status(201).json({Task}) 
-})
+const createTask = asyncWrapper(async (req, res) => {
+  const task = await Task.create(req.body);
+  res.status(201).json({ task });
+});
 
-const gettask=asyncwrapper(async(req,res)=>{
-const {id:taskid}=req.params
-const Task=await task.findOne({_id:taskid})
-if(!Task){
-    return next(createcustomerror(`no task with id:${taskid}`,404));
-//    return res.status(404).json({msg:`no task wit id:${taskid}`})
-}
-res.status(200).json({Task})
-})   
+const getTask = asyncWrapper(async (req, res, next) => {
+  const { id: taskId } = req.params;
+  const task = await Task.findOne({ _id: taskId });
+  if (!task) {
+    return next(createCustomError(`No task with id: ${taskId}`, 404));
+  }
+  res.status(200).json({ task });
+});
 
-  
-const updatetask=async(req,res)=>{
-try{
-    const {id:taskid}=req.params
-    const Task=await task.findOneAndUpdate({_id:taskid},req.body,{
-        new:true,
-        runValidators:true,
-})
-if(!Task){
-   // return res.status(404).json({msg:`no task with id:${taskid}`})
-    return next(createcustomerror(`no task with id:${taskid}`,404));
+// PATCH: update only the fields that were sent
+const updateTask = asyncWrapper(async (req, res, next) => {
+  const { id: taskId } = req.params;
+  const task = await Task.findOneAndUpdate({ _id: taskId }, req.body, {
+    new: true,
+    runValidators: true,
+  });
+  if (!task) {
+    return next(createCustomError(`No task with id: ${taskId}`, 404));
+  }
+  res.status(200).json({ task });
+});
 
-}res.status(200).json({Task})
-}
-catch(error){
-    res.status(500).json({msg:error})
-}
-}
+// PUT: replace the whole document (fields not sent fall back to defaults)
+const replaceTask = asyncWrapper(async (req, res, next) => {
+  const { id: taskId } = req.params;
+  const task = await Task.findOneAndReplace({ _id: taskId }, req.body, {
+    new: true,
+    runValidators: true,
+  });
+  if (!task) {
+    return next(createCustomError(`No task with id: ${taskId}`, 404));
+  }
+  res.status(200).json({ task });
+});
 
+const deleteTask = asyncWrapper(async (req, res, next) => {
+  const { id: taskId } = req.params;
+  const task = await Task.findOneAndDelete({ _id: taskId });
+  if (!task) {
+    return next(createCustomError(`No task with id: ${taskId}`, 404));
+  }
+  res.status(200).json({ task });
+});
 
-const deletetask=asyncwrapper(async(req,res)=>{
-    const {id:taskid}=req.params
-    const Task=await task.findOneandDelete({_id:taskid})
-    if(!Task){
-    return res.status(404).json({msg:`no task with id:${taskid}`})
-}
-res.status(200).json({Task})
-})
-
- 
-const edittask=(async(req,res)=>{
-
-    const {id:taskid}=req.params
-    const Task=await task.findOneAndUpdate({_id:taskid},req.body,{
-        new:true,
-        runValidators:true,
-        overwrite:true,
-})
-if(!Task){
-    return res.status(404).json({msg:`no task with id:${taskid}`})
-}res.status(200).json({Task})
-
-})
-
-module.exports={
-    getalltasks,
-    createtask,
-    gettask,
-    updatetask,
-    deletetask,
-    edittask
-}
+module.exports = {
+  getAllTasks,
+  createTask,
+  getTask,
+  updateTask,
+  replaceTask,
+  deleteTask,
+};

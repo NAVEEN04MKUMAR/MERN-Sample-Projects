@@ -1,12 +1,11 @@
-const express=require('express')
-const router=express.Router()
+const express = require('express');
 
-const {login,dashboard}=require('../controllers/main')
+const { login, dashboard } = require('../controllers/main');
+const authMiddleware = require('../middleware/auth');
 
+const router = express.Router();
 
-const authmiddleware=require('../middleware/auth')
+router.route('/dashboard').get(authMiddleware, dashboard);
+router.route('/login').post(login);
 
-router.route('/dashboard').get(authmiddleware,dashboard)
-router.route('/login').post(login)
-
-module.exports=router;
+module.exports = router;

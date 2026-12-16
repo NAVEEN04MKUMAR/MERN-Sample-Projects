@@ -1,75 +1,69 @@
-const product=require('../models/product');
+const Product = require('../models/product');
 
-const getallproductsstatic=async(req,res)=>{
-    const search=''
-    const products=await product.find({price:{$gt:10}}).sort('name').select('name price')// .limit(4)        
-   res.status(200).json({products,nbHits:products.length})
+// Hard-coded query used while learning the Mongoose query API
+const getAllProductsStatic = async (req, res) => {
+  const products = await Product.find({ price: { $gt: 10 } })
+    .sort('name')
+    .select('name price');
+  res.status(200).json({ products, nbHits: products.length });
+};
 
-} 
+const operatorMap = {
+  '>': '$gt',
+  '>=': '$gte',
+  '=': '$eq',
+  '<': '$lt',
+  '<=': '$lte',
+};
+const numericFields = ['price', 'rating'];
 
-const getallproducts=async(req,res)=>{
- 
-  const {featured,company,name,sort,fields,numericFilters}=req.query
-  const queryobject={}
+const getAllProducts = async (req, res) => {
+  const { featured, company, name, sort, fields, numericFilters } = req.query;
+  const queryObject = {};
 
-  if(featured){
-    queryobject.featured=featured==='true'?true:false
+  if (featured) {
+    queryObject.featured = featured === 'true';
   }
-  if(company){
-queryobject.company=company
+  if (company) {
+    queryObject.company = company;
   }
-  if(name){
-    queryobject.name={$regex:name,$options:'i'}
+  if (name) {
+    // escape regex special characters so user input is matched literally
+    const safeName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    queryObject.name = { $regex: safeName, $options: 'i' };
   }
-
-  if(numericFilters){
-    const operatormap={
-      '>':'$gt',
-      '>=':'$gte',
-      '=':'$eq',
-      '<':'$lt',
-      '<=':'$lte',
-    };
-const regEx=/\b(<|>|>=|=|<|<=)\b/g;
-let filters=numericFilters.replace(regEx,(match)=>`-${operatormap[match]}-`);
-// console.log(filters)
-const options=['price','rating']
-filters=filters.split(',').forEach((item)=>{
-  const [field,operator,value]=item.split('-')
-  if(options.includes(field)){
-     queryobject[field]={[operator]:Number(value)}
-  }
-})
-  }
-  console.log(queryobject)
-  let result=product.find(queryobject)
-  let sortlist = [];
-  if(sort){
-     sortlist=sort.split(',').map(field=>{
-        if(field.startsWith('-')){
-            return [field.substring(1),'desc'];
-        }
-        return [field,'asc'];
+  if (numericFilters) {
+    // e.g. numericFilters=price>40,rating>=4  (longer operators first)
+    const regEx = /\b(<=|>=|=|<|>)\b/g;
+    const filters = numericFilters.replace(regEx, (match) => `-${operatorMap[match]}-`);
+    filters.split(',').forEach((item) => {
+      const [field, operator, value] = item.split('-');
+      if (numericFields.includes(field) && operator && !Number.isNaN(Number(value))) {
+        queryObject[field] = { ...queryObject[field], [operator]: Number(value) };
+      }
     });
-  }else{
-    sortlist.push(['createdAt', 'asc']);
   }
-      result=result.sort(sortlist)
 
-  if(fields){
-    const fieldlist=fields
-    .split('/').join('')
-    result=result.select(fieldlist)
+  let result = Product.find(queryObject);
+
+  // sort=name,-price
+  result = result.sort(sort ? sort.split(',').join(' ') : 'createdAt');
+
+  // fields=name,price
+  if (fields) {
+    result = result.select(fields.split(',').join(' '));
   }
-const page=Number(req.query.page)||1
-const limit=Number(req.query.limit)||10
-const skip=(page-1)*limit;
-result=result.skip(skip).limit()
 
-const products=await result.limit(3)
-    res.status(200).json({products,nbHits:products.length})
-}
+  const page = Math.max(Number(req.query.page) || 1, 1);
+  const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 100);
+  const skip = (page - 1) * limit;
+  result = result.skip(skip).limit(limit);
 
-module.exports={
-    getallproducts,getallproductsstatic
-}
+  const products = await result;
+  res.status(200).json({ products, nbHits: products.length });
+};
+
+module.exports = {
+  getAllProducts,
+  getAllProductsStatic,
+};

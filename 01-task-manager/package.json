@@ -1,13 +1,16 @@
 {
-  "name": "starter",
+  "name": "task-manager-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "REST API for a task manager: Express routes/controllers, Mongoose CRUD, async wrapper and custom errors",
   "main": "app.js",
+  "private": true,
   "scripts": {
-    "start": "nodemon app.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "dev": "node --watch app.js"
   },
-  "author": "",
+  "engines": {
+    "node": ">=18"
+  },
   "license": "ISC",
   "dependencies": {
     "dotenv": "^16.3.1",

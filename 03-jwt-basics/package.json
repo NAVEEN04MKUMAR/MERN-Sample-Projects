@@ -1,20 +1,22 @@
 {
-  "name": "start",
+  "name": "jwt-basics",
   "version": "1.0.0",
-  "description": "",
+  "description": "Minimal JWT login and protected dashboard route with an auth middleware and a small browser client",
   "main": "app.js",
+  "private": true,
   "scripts": {
-    "start": "nodemon app",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "dev": "node --watch app.js"
   },
-  "author": "",
+  "engines": {
+    "node": ">=18"
+  },
   "license": "ISC",
   "dependencies": {
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-async-errors": "^3.1.1",
     "http-status-codes": "^2.2.0",
-    "jsonwebtoken": "^9.0.1",
-    "mongoose": "^7.4.5"
+    "jsonwebtoken": "^9.0.1"
   }
 }

@@ -30,7 +30,7 @@ formDOM.addEventListener('submit', async (e) => {
     tokenDOM.classList.add('text-success')
   } catch (error) {
     formAlertDOM.style.display = 'block'
-    formAlertDOM.textContent = error.response.data.msg
+    formAlertDOM.textContent = error.response?.data?.msg || 'Something went wrong'
     localStorage.removeItem('token')
     resultDOM.innerHTML = ''
     tokenDOM.textContent = 'no token present'
@@ -49,12 +49,17 @@ btnDOM.addEventListener('click', async () => {
         Authorization: `Bearer ${token}`,
       },
     })
-    resultDOM.innerHTML = `<h5>${data.msg}</h5><p>${data.secret}</p>`
-
-    data.secret
+    // build elements with textContent so the username is never parsed as HTML
+    const heading = document.createElement('h5')
+    heading.textContent = data.msg
+    const secret = document.createElement('p')
+    secret.textContent = data.secret
+    resultDOM.replaceChildren(heading, secret)
   } catch (error) {
     localStorage.removeItem('token')
-    resultDOM.innerHTML = `<p>${error.response.data.msg}</p>`
+    const message = document.createElement('p')
+    message.textContent = error.response?.data?.msg || 'Something went wrong'
+    resultDOM.replaceChildren(message)
   }
 })
 

@@ -1,20 +1,17 @@
-const express=require('express');
-const router=express.Router()
+const express = require('express');
 
-const {getalltasks,createtask,gettask,updatetask,deletetask,edittask}=require('../controllers/task');
-router.route('/')
-.get(getalltasks)
-.post(createtask)
-router
-.route('/:id')
-.get(gettask)
-.patch(updatetask)
-.delete(deletetask)
-.put(edittask)
+const {
+  getAllTasks,
+  createTask,
+  getTask,
+  updateTask,
+  replaceTask,
+  deleteTask,
+} = require('../controllers/task');
 
+const router = express.Router();
 
-// router.route('/').get((req,res)=>{
-//     res.send('all items')
-// })
+router.route('/').get(getAllTasks).post(createTask);
+router.route('/:id').get(getTask).patch(updateTask).put(replaceTask).delete(deleteTask);
 
-module.exports=router;  
+module.exports = router;

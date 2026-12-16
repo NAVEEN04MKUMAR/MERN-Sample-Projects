@@ -1,41 +1,40 @@
-//console.log('02 store api');
-require('dotenv').config()
-require('express-async-errors')
+require('dotenv').config();
+require('express-async-errors');
 
-const express=require('express')
-const app=express()
+const express = require('express');
 
-const connectdb=require('./db/connect')
-const productsrouter=require('./routes/products')
+const connectDB = require('./db/connect');
+const productsRouter = require('./routes/products');
+const notFoundMiddleware = require('./middleware/not-found');
+const errorHandlerMiddleware = require('./middleware/error-handler');
 
- 
-const notfoundmiddleware=require('./middleware/not-found')
-const errorhandlemiddleware=require('./middleware/error-handler')
+const app = express();
 
-app.use(express.json())
+app.use(express.json());
 
+app.get('/', (req, res) => {
+  res.send('<h1>Store API</h1><a href="/api/v1/products">products route</a>');
+});
 
-app.get('/',(req,res)=>{    
-    res.send('jobs api')
-})
+app.use('/api/v1/products', productsRouter);
 
-app.use('/api/v1/products',productsrouter)
+app.use(notFoundMiddleware);
+app.use(errorHandlerMiddleware);
 
+const port = process.env.PORT || 3000;
 
-app.use(notfoundmiddleware)
-app.use(errorhandlemiddleware)
-
-
-const port=process.env.PORT||3000
-
-const start=async()=>{
-    try{
-    await connectdb(process.env.MONGO_URI)
-        app.listen(port,()=>{
-            console.log(`server is listening port ${port}...`)});
-    }catch(error){ 
-        console.log(error);
-    }
+const start = async () => {
+  if (!process.env.MONGO_URI) {
+    console.error('Missing MONGO_URI environment variable. Copy .env.example to .env and set it.');
+    process.exit(1);
+  }
+  try {
+    await connectDB(process.env.MONGO_URI);
+    app.listen(port, () => console.log(`Server is listening on port ${port}...`));
+  } catch (error) {
+    console.error('Failed to start server:', error.message);
+    process.exit(1);
+  }
 };
 
 start();

@@ -1,8 +1,10 @@
-const express=require('express')
-const router=express.Router()
+const express = require('express');
 
-const{getallproducts,getallproductsstatic}=require('../controllers/products')
+const { getAllProducts, getAllProductsStatic } = require('../controllers/products');
 
-router.route('/').get(getallproducts)
-router.route('/static').get(getallproductsstatic)
- module.exports=router
+const router = express.Router();
+
+router.route('/').get(getAllProducts);
+router.route('/static').get(getAllProductsStatic);
+
+module.exports = router;

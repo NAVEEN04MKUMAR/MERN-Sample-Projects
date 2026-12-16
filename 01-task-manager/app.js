@@ -1,35 +1,38 @@
-//console.log('Task Manager App');
-const connectdb=require('./db/connect')
-const express= require('express')
-const app=express();
-const tasks=require('./routes/task');
 require('dotenv').config();
-const notfound=require('./middleware/not-found')
-const errorhandlemiddleware=require('./middleware/error-handler')
+const express = require('express');
 
+const connectDB = require('./db/connect');
+const tasks = require('./routes/task');
+const notFound = require('./middleware/not-found');
+const errorHandlerMiddleware = require('./middleware/error-handler');
 
-app.use(express.static('./public'))
+const app = express();
+
 app.use(express.json());
 
-//routes
-app.get('/hello',(req,res)=>{
-    res.send('Task Manager App')
-})
+app.get('/', (req, res) => {
+  res.send('Task Manager API - see /api/v1/tasks');
+});
 
-app.use('/api/v1/tasks',tasks)
-app.use(notfound);
-app.use(errorhandlemiddleware);
-const port=process.env.PORT||3000;
+app.use('/api/v1/tasks', tasks);
 
-//const port=3000;
+app.use(notFound);
+app.use(errorHandlerMiddleware);
 
-const start=async()=>{
-try{ 
-    await connectdb(process.env.MONGO_URI)
-    app.listen(port,console.log(`server is listening on port ${port}...`))
-}catch(error){
-    console.log(error)
-}
-}
-start()
-//app.listen(port,console.log(`Server is listening on port ${port}`))
+const port = process.env.PORT || 3000;
+
+const start = async () => {
+  if (!process.env.MONGO_URI) {
+    console.error('Missing MONGO_URI environment variable. Copy .env.example to .env and set it.');
+    process.exit(1);
+  }
+  try {
+    await connectDB(process.env.MONGO_URI);
+    app.listen(port, () => console.log(`Server is listening on port ${port}...`));
+  } catch (error) {
+    console.error('Failed to start server:', error.message);
+    process.exit(1);
+  }
+};
+
+start();

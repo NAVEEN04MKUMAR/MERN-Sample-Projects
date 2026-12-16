@@ -1,24 +1,15 @@
-// const {CustomApiError}=require('../errors')
-// const {StatusCodes}=require('http-status-codes')
-// const errorhandlemiddleware=(err,req,res,next)=>{
-//     if(err instanceof CustomApiError){
-//         return res.status(err.statusCode).json({msg:err.message})
-//         }
-//         return res.status(StatusCodes.INTERNAL_SERVER_ERROR).send('something went wrong try again later')
-// }
-
-// module.exports=errorhandlemiddleware;
-
-  
-
-const { CustomApiError } = require('../errors');
 const { StatusCodes } = require('http-status-codes');
+const { CustomAPIError } = require('../errors');
 
-const errorhandlemiddleware = (err, req, res, next) => {
-    if (err instanceof CustomApiError) {
-        return res.status(err.statusCode).json({ msg: err.message });
-    }
-    return res.status(StatusCodes.INTERNAL_SERVER_ERROR).send('Something went wrong. Try again later.');
+// eslint-disable-next-line no-unused-vars
+const errorHandlerMiddleware = (err, req, res, next) => {
+  if (err instanceof CustomAPIError) {
+    return res.status(err.statusCode).json({ msg: err.message });
+  }
+  console.error(err);
+  return res
+    .status(StatusCodes.INTERNAL_SERVER_ERROR)
+    .json({ msg: 'Something went wrong, please try again later' });
 };
 
-module.exports = errorhandlemiddleware;
+module.exports = errorHandlerMiddleware;
